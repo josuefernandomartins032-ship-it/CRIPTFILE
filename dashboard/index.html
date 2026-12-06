@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRIPTFILE | Dashboard</title>
+<style>
+:root {
+  --bg:#f5f6f8;
+  --card:#fff;
+  --ink:#17191c;
+  --muted:#777f89;
+  --line:#e9ebef;
+  --green:#16845b;
+  --red:#c74646;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,Arial,sans-serif;
+}
+.wrap{max-width:1150px;margin:auto;padding:28px 20px 45px}
+header,.top,.card-head,.rowline{
+  display:flex;justify-content:space-between;align-items:center;gap:12px
+}
+header{margin-bottom:35px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px}
+.mark{
+  width:39px;height:39px;background:#17191c;color:white;
+  display:grid;place-items:center;border-radius:12px;font-size:21px
+}
+.small{font-size:12px;color:var(--muted)}
+h1{font-size:27px;margin:0}
+h2{font-size:15px;margin:0}
+.sub{color:var(--muted);font-size:13px;margin:5px 0}
+.pill,.tag{
+  font-size:11px;padding:6px 10px;border-radius:30px;
+  background:#e9f5ef;color:var(--green);font-weight:700
+}
+.top{margin-bottom:23px}
+.grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:14px
+}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:15px;padding:19px;min-width:0
+}
+.metric-label{font-size:12px;color:var(--muted)}
+.metric{font-size:25px;font-weight:750;margin:8px 0}
+.metric-note{font-size:11px;color:var(--muted)}
+.main{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.stat{border-top:1px solid var(--line);padding-top:12px}
+.stat strong{display:block;margin-top:5px;font-size:16px;overflow-wrap:anywhere}
+.chart-wrap{height:220px;margin-top:20px}
+canvas{width:100%;height:100%;display:block}
+.table-wrap{overflow:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
+th{font-size:10px;color:var(--muted)}
+td:last-child,th:last-child{text-align:right}
+.muted{color:var(--muted)}
+.status{display:flex;align-items:center;gap:7px;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.error .dot{background:var(--red)}
+footer{text-align:center;margin-top:27px;font-size:11px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:20px}
+@media(max-width:800px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .main,.lower{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ .wrap{padding:18px 12px}
+ .metric{font-size:21px}
+ .card{padding:15px}
+ h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+ <div class="brand">
+  <div class="mark">C</div>
+  <div>CRIPTFILE<div class="small">CPTF · Blockchain Dashboard</div></div>
+ </div>
+ <div class="pill">LIVE · READ ONLY</div>
+</header>
+
+<section class="top">
+ <div>
+  <h1>Visão geral</h1>
+  <p class="sub">Monitoramento da rede CRIPTFILE</p>
+ </div>
+ <div class="status" id="connection">
+  <span class="dot"></span>
+  <span>Conectando...</span>
+ </div>
+</section>
+
+<section class="grid">
+ <div class="card">
+  <div class="metric-label">Oferta total</div>
+  <div class="metric" id="supply">—</div>
+  <div class="metric-note">CPTF registrados no Ledger</div>
+ </div>
+ <div class="card">
+  <div class="metric-label">Saldo contabilizado</div>
+  <div class="metric" id="balance">—</div>
+  <div class="metric-note">Soma de todos os saldos</div>
+ </div>
+ <div class="card">
+  <div class="metric-label">Carteiras com saldo</div>
+  <div class="metric" id="wallets">—</div>
+  <div class="metric-note">Endereços com saldo positivo</div>
+ </div>
+ <div class="card">
+  <div class="metric-label">Transações</div>
+  <div class="metric" id="transactions">—</div>
+  <div class="metric-note">Transferências registradas</div>
+ </div>
+</section>
+
+<section class="main">
+ <div class="card">
+  <div class="card-head">
+   <h2>Atividade da rede</h2>
+   <span class="tag">LEDGER</span>
+  </div>
+  <div class="chart-wrap">
+   <canvas id="chart"></canvas>
+  </div>
+  <div class="small">Volume das últimas transferências registradas em CPTF. Não representa preço de mercado.</div>
+ </div>
+
+ <div class="card">
+  <div class="card-head">
+   <h2>Estado da blockchain</h2>
+   <span class="tag">LOCAL</span>
+  </div>
+  <div class="stats" style="margin-top:18px">
+   <div class="stat">
+    <div class="small">Símbolo</div>
+    <strong>CPTF</strong>
+   </div>
+   <div class="stat">
+    <div class="small">Blocos</div>
+    <strong id="blocks">—</strong>
+   </div>
+   <div class="stat">
+    <div class="small">Integridade</div>
+    <strong id="integrity">—</strong>
+   </div>
+   <div class="stat">
+    <div class="small">Ambiente</div>
+    <strong>Local</strong>
+   </div>
+  </div>
+  <div style="margin-top:25px">
+   <div class="rowline">
+    <span class="muted">Consistência da oferta</span>
+    <strong id="consistency">—</strong>
+   </div>
+   <div class="rowline">
+    <span class="muted">Última atualização</span>
+    <strong id="updated">—</strong>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="lower">
+ <div class="card">
+  <div class="card-head">
+   <h2>Transferências recentes</h2>
+   <span class="tag">LEDGER</span>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr><th>ORIGEM</th><th>DESTINO</th><th>QUANTIDADE</th><th>DATA</th></tr>
+    </thead>
+    <tbody id="txBody">
+     <tr><td colspan="4" class="empty">Carregando dados...</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="card-head">
+   <h2>Informações do projeto</h2>
+   <span class="tag">CPTF</span>
+  </div>
+  <div class="stat" style="margin-top:16px">
+   <div class="small">Nome</div>
+   <strong>CRIPTFILE</strong>
+  </div>
+  <div class="stat" style="margin-top:15px">
+   <div class="small">Ativo</div>
+   <strong>CRIPTFILE Token (CPTF)</strong>
+  </div>
+  <div class="stat" style="margin-top:15px">
+   <div class="small">Origem dos dados</div>
+   <strong>Ledger local persistido</strong>
+  </div>
+  <div class="stat" style="margin-top:15px">
+   <div class="small">Permissões deste painel</div>
+   <strong>Somente consulta</strong>
+  </div>
+ </div>
+</section>
+
+<footer>
+ CRIPTFILE · Dashboard informativo · Atualização automática a cada 3 segundos
+ <br>Este painel não realiza transferências nem negociações.
+</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const number = value =>
+ Number(value).toLocaleString('pt-BR');
+
+const shortAddress = value =>
+ value ? value.slice(0,9) + '...' + value.slice(-5) : '—';
+
+function setConnection(ok, message) {
+ const el = $('connection');
+ el.className = 'status' + (ok ? '' : ' error');
+ el.innerHTML = '<span class="dot"></span><span>' +
+  message + '</span>';
+}
+
+function drawChart(transactions) {
+ const canvas = $('chart');
+ const ctx = canvas.getContext('2d');
+ const rect = canvas.getBoundingClientRect();
+ const dpr = window.devicePixelRatio || 1;
+
+ canvas.width = rect.width * dpr;
+ canvas.height = rect.height * dpr;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+
+ const w = rect.width;
+ const h = rect.height;
+ const values = transactions.slice().reverse()
+  .map(t => Number(t.amount) || 0);
+
+ ctx.clearRect(0,0,w,h);
+
+ if (!values.length) {
+  ctx.fillStyle = '#858c94';
+  ctx.font = '13px system-ui';
+  ctx.fillText('Nenhuma transferência registrada',12,h/2);
+  return;
+ }
+
+ const max = Math.max(...values,1);
+ const gap = 7;
+ const count = values.length;
+ const barWidth = Math.max(3,(w-gap*(count+1))/count);
+
+ ctx.strokeStyle = '#edf0f2';
+ for(let i=0;i<4;i++){
+  const y=12+i*(h-35)/3;
+  ctx.beginPath();
+  ctx.moveTo(0,y);
+  ctx.lineTo(w,y);
+  ctx.stroke();
+ }
+
+ values.forEach((v,i)=>{
+  const bh=(v/max)*(h-48);
+  const x=gap+i*(barWidth+gap);
+  ctx.fillStyle='#16845b';
+  ctx.beginPath();
+  ctx.roundRect(x,h-25-bh,barWidth,bh,4);
+  ctx.fill();
+ });
+}
+
+function render(data) {
+ $('supply').textContent = number(data.totalSupply);
+ $('balance').textContent = number(data.totalBalance);
+ $('wallets').textContent = number(data.walletsWithBalance);
+ $('transactions').textContent = number(data.transactionCount);
+ $('blocks').textContent = number(data.blockCount);
+
+ const valid = data.integrity === true;
+ $('integrity').textContent = valid ? 'Válida' : 'Inválida';
+ $('integrity').style.color = valid ? '#16845b' : '#c74646';
+
+ const consistent =
+  Number(data.totalBalance) === Number(data.totalSupply);
+
+ $('consistency').textContent = consistent ? 'Consistente' : 'Divergente';
+ $('consistency').style.color = consistent ? '#16845b' : '#c74646';
+
+ $('updated').textContent =
+  new Date(data.updatedAt).toLocaleTimeString('pt-BR');
+
+ const body = $('txBody');
+
+ if (!data.transactions.length) {
+  body.innerHTML =
+   '<tr><td colspan="4" class="empty">Nenhuma transferência registrada.</td></tr>';
+ } else {
+  body.innerHTML = data.transactions.map(t => `
+   <tr>
+    <td title="${escapeHtml(t.from)}">${escapeHtml(shortAddress(t.from))}</td>
+    <td title="${escapeHtml(t.to)}">${escapeHtml(shortAddress(t.to))}</td>
+    <td>${number(t.amount)} CPTF</td>
+    <td>${new Date(t.timestamp).toLocaleDateString('pt-BR')}</td>
+   </tr>
+  `).join('');
+ }
+
+ drawChart(data.transactions);
+ setConnection(true,'Conectado');
+}
+
+function escapeHtml(value) {
+ return String(value).replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;',
+  '"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+async function update() {
+ try {
+  const response = await fetch('/api/state',{
+   cache:'no-store'
+  });
+
+  if (!response.ok) throw new Error('API indisponível');
+
+  const data = await response.json();
+
+  if (data.error) throw new Error(data.error);
+
+  render(data);
+ } catch(error) {
+  setConnection(false,'Sem conexão com o Ledger');
+  console.error(error);
+ }
+}
+
+update();
+setInterval(update,3000);
+
+window.addEventListener('resize',update);
+</script>
+</body>
+</html>

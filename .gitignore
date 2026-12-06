@@ -1,0 +1,21 @@
+# Chaves e carteiras privadas
+wallet.json
+**/wallet.json
+*.pem
+*.key
+
+# Dados internos da blockchain
+data/ledger.json
+
+# Segredos e configurações locais
+.env
+.env.*
+*.secret
+
+# Dependências e arquivos temporários
+node_modules/
+*.log
+*.tmp
+
+# Backups locais
+*.backup.html
